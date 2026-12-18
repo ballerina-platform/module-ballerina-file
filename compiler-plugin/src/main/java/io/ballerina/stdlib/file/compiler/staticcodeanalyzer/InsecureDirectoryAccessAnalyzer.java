@@ -30,8 +30,9 @@ import io.ballerina.projects.Document;
 import io.ballerina.projects.plugins.AnalysisTask;
 import io.ballerina.projects.plugins.SyntaxNodeAnalysisContext;
 import io.ballerina.scan.Reporter;
-import io.ballerina.tools.diagnostics.Location;
 import org.ballerinalang.model.tree.expressions.StringTemplateLiteralNode;
+
+import java.util.Optional;
 
 import static io.ballerina.stdlib.file.compiler.Constants.FILE_FUNCTIONS;
 import static io.ballerina.stdlib.file.compiler.Constants.OS;
@@ -41,6 +42,8 @@ import static io.ballerina.stdlib.file.compiler.Constants.PUBLIC_DIRECTORIES;
 import static io.ballerina.stdlib.file.compiler.staticcodeanalyzer.FileRule.AVOID_INSECURE_DIRECTORY_ACCESS;
 
 public class InsecureDirectoryAccessAnalyzer implements AnalysisTask<SyntaxNodeAnalysisContext> {
+    private static final String MESSAGE = "`%s` names a publicly writable directory.";
+    private static final String HINT = "Use a directory that only this application can write to instead of `%s`.";
     private final Reporter reporter;
 
     public InsecureDirectoryAccessAnalyzer(Reporter reporter) {
@@ -53,20 +56,19 @@ public class InsecureDirectoryAccessAnalyzer implements AnalysisTask<SyntaxNodeA
             return;
         }
 
-        if (!isFileMethodCall(functionCall)) {
-            return;
-        }
-
-        Document document = getDocument(context);
-        Location location = functionCall.location();
-        this.reporter.reportIssue(document, location, AVOID_INSECURE_DIRECTORY_ACCESS.getId());
+        findPublicDirectory(functionCall).ifPresent(directory -> ScanToolCompatibility.reportIssue(this.reporter,
+                getDocument(context), functionCall.location(), AVOID_INSECURE_DIRECTORY_ACCESS.getId(), MESSAGE,
+                directory, HINT, directory));
     }
 
     public static Document getDocument(SyntaxNodeAnalysisContext context) {
         return context.currentPackage().module(context.moduleId()).document(context.documentId());
     }
 
-    private boolean isFileMethodCall(FunctionCallExpressionNode functionCall) {
+    /**
+     * Returns the code that gives a publicly writable directory to this call or a call that encloses it.
+     */
+    private Optional<String> findPublicDirectory(FunctionCallExpressionNode functionCall) {
         Node currentNode = functionCall;
         while (currentNode != null) {
             if (currentNode instanceof FunctionCallExpressionNode currentMethodCall) {
@@ -76,7 +78,7 @@ public class InsecureDirectoryAccessAnalyzer implements AnalysisTask<SyntaxNodeA
                     if (modulePrefix.equals(OS) && functionName.equals(GET_ENV)) {
                         String envVarName = currentMethodCall.arguments().get(0).toString();
                         if (PUBLIC_DIRECTORIES.contains(envVarName)) {
-                            return true;
+                            return Optional.of(ScanToolCompatibility.code(currentMethodCall));
                         }
                     }
                 }
@@ -93,12 +95,12 @@ public class InsecureDirectoryAccessAnalyzer implements AnalysisTask<SyntaxNodeA
                                 if (pathExpr instanceof BasicLiteralNode pathLiteral) {
                                     String filePath = pathLiteral.toString().trim();
                                     if (isInsecureDirectory(filePath)) {
-                                        return true;
+                                        return Optional.of(ScanToolCompatibility.code(pathLiteral));
                                     }
                                 } else if (pathExpr instanceof StringTemplateLiteralNode templatePath) {
                                     String filePath = templatePath.toString().trim();
                                     if (isInsecureDirectory(filePath)) {
-                                        return true;
+                                        return Optional.of(ScanToolCompatibility.code(pathExpr));
                                     }
                                 }
                             }
@@ -108,7 +110,7 @@ public class InsecureDirectoryAccessAnalyzer implements AnalysisTask<SyntaxNodeA
             }
             currentNode = currentNode.parent();
         }
-        return false;
+        return Optional.empty();
     }
 
     private boolean isInsecureDirectory(String filePath) {

@@ -44,3 +44,5 @@ velocity.log*
 ballerina/tests/resources/post-process/
 
 compiler-plugin-test/**/target
+
+compiler-plugin-test/**/Dependencies.toml

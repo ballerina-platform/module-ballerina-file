@@ -2,11 +2,14 @@
   {
     "id": 1,
     "kind": "VULNERABILITY",
-    "name": "Avoid using publicly writable directories for file operations without proper access controls",
-    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-file-1",
     "severity": "MEDIUM",
-    "description": "A file operation targets a publicly writable directory such as the system temporary directory.",
-    "fullDescription": "Any local user can read, replace, or remove files in a publicly writable directory, which allows information disclosure and opens the operation to symlink and race-condition attacks. Use a directory with restricted permissions, or create the file with explicit access controls.",
+    "name": "Publicly writable directories should not be used for file operations",
+    "description": "A file operation uses a publicly writable directory, such as the system temporary directory.",
+    "fullDescription": "Any local user can read, replace or remove files in a publicly writable directory, which allows information disclosure and opens the operation to symlink and race-condition attacks.",
+    "message": "A publicly writable directory is used for a file operation.",
+    "hint": "Use a directory that only this application can write to.",
+    "remediationEffort": "EASY",
+    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-file-1",
     "tags": [
       "file",
       "permissions"
@@ -19,19 +22,49 @@
       "owasp": [
         {
           "year": 2025,
-          "categories": [1]
+          "categories": [
+            1
+          ]
         }
       ]
+    },
+    "examples": {
+      "noncompliant": [
+        {
+          "code": "import ballerina/file;\nimport ballerina/os;\n\npublic function main() returns error? {\n    string tempFolderPath = os:getEnv(\"TMP\"); // Noncompliant\n    check file:create(tempFolderPath + \"/myfile.txt\");\n}\n"
+        }
+      ],
+      "compliant": [
+        {
+          "description": "Use a directory that only this application can write to.",
+          "code": "import ballerina/file;\n\npublic function main() returns error? {\n    check file:create(\"./myDirectory/myfile.txt\");\n}\n"
+        }
+      ]
+    },
+    "lifecycle": {
+      "added": {
+        "distribution": "2201.12.0",
+        "scanTool": "0.5.0",
+        "library": "1.12.0"
+      }
+    },
+    "extensions": {
+      "sonar": {
+        "cleanCodeAttribute": "TRUSTWORTHY"
+      }
     }
   },
   {
     "id": 2,
     "kind": "VULNERABILITY",
-    "name": "File function calls should not be vulnerable to path injection attacks",
-    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-file-2",
     "severity": "HIGH",
-    "description": "A file path is built from user input, allowing access to files outside the intended directory.",
-    "fullDescription": "When user-controlled input is concatenated into a file path without validation, an attacker can supply traversal sequences such as `../` to read, write, or delete files outside the intended directory. Validate the input against an allow-list, or resolve the path and confirm it stays within the intended directory.",
+    "name": "File function calls should not be vulnerable to path injection attacks",
+    "description": "A path passed to a file operation is built by concatenation and may include untrusted input.",
+    "fullDescription": "When user input is concatenated into a path passed to a file operation, an attacker can supply traversal sequences such as `../` to read, write or delete files outside the intended directory.",
+    "message": "The path passed to this file function is built by concatenation and may include untrusted input.",
+    "hint": "Resolve the path with `file:getAbsolutePath` and `file:normalizePath`, and check that it stays within the intended directory.",
+    "remediationEffort": "MEDIUM",
+    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-file-2",
     "tags": [
       "file",
       "injection"
@@ -43,9 +76,36 @@
       "owasp": [
         {
           "year": 2025,
-          "categories": [1]
+          "categories": [
+            1
+          ]
         }
       ]
+    },
+    "examples": {
+      "noncompliant": [
+        {
+          "code": "import ballerina/file;\nimport ballerina/http;\n\nlistener http:Listener endpoint = new (8080);\nstring targetDirectory = \"./path/to/target/directory/\";\n\nservice / on endpoint {\n    resource function delete files(string fileName) returns string|error {\n        check file:remove(targetDirectory + fileName); // Noncompliant\n        return \"File deleted\";\n    }\n}\n"
+        }
+      ],
+      "compliant": [
+        {
+          "description": "Resolve the path and check that it stays within the intended directory.",
+          "code": "import ballerina/file;\nimport ballerina/http;\n\nlistener http:Listener endpoint = new (8080);\nstring targetDirectory = \"./path/to/target/directory/\";\n\nservice / on endpoint {\n    resource function delete files(string fileName) returns string|error {\n        // Retrieve the normalized absolute path of the user provided file\n        string absoluteUserFilePath = check file:getAbsolutePath(targetDirectory + fileName);\n        string normalizedAbsoluteUserFilePath = check file:normalizePath(absoluteUserFilePath, file:CLEAN);\n\n        // Retrieve the normalized absolute paths of the file's parent directory and the target directory\n        string parentDirectoryPath = check file:normalizePath(\n            check file:parentPath(normalizedAbsoluteUserFilePath), file:CLEAN);\n        string targetDirectoryPath = check file:normalizePath(\n            check file:getAbsolutePath(targetDirectory), file:CLEAN);\n\n        // Reject paths outside the target directory before probing them, so the response does not reveal which files exist\n        // Compare exactly, since a case-insensitive match can accept another directory on a case-sensitive filesystem\n        if parentDirectoryPath != targetDirectoryPath {\n            return \"Entry is not in the target directory!\";\n        }\n\n        if !check file:test(normalizedAbsoluteUserFilePath, file:EXISTS) {\n            return \"File does not exist!\";\n        }\n\n        check file:remove(normalizedAbsoluteUserFilePath);\n        return \"File deleted\";\n    }\n}\n"
+        }
+      ]
+    },
+    "lifecycle": {
+      "added": {
+        "distribution": "2201.12.0",
+        "scanTool": "0.5.0",
+        "library": "1.12.0"
+      }
+    },
+    "extensions": {
+      "sonar": {
+        "cleanCodeAttribute": "COMPLETE"
+      }
     }
   }
 ]

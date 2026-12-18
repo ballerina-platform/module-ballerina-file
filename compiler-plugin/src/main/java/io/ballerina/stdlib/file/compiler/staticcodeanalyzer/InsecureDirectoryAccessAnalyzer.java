@@ -78,7 +78,7 @@ public class InsecureDirectoryAccessAnalyzer implements AnalysisTask<SyntaxNodeA
                     if (modulePrefix.equals(OS) && functionName.equals(GET_ENV)) {
                         String envVarName = currentMethodCall.arguments().get(0).toString();
                         if (PUBLIC_DIRECTORIES.contains(envVarName)) {
-                            return Optional.of(currentMethodCall.toSourceCode().trim());
+                            return Optional.of(ScanToolCompatibility.code(currentMethodCall));
                         }
                     }
                 }
@@ -95,12 +95,12 @@ public class InsecureDirectoryAccessAnalyzer implements AnalysisTask<SyntaxNodeA
                                 if (pathExpr instanceof BasicLiteralNode pathLiteral) {
                                     String filePath = pathLiteral.toString().trim();
                                     if (isInsecureDirectory(filePath)) {
-                                        return Optional.of(filePath);
+                                        return Optional.of(ScanToolCompatibility.code(pathLiteral));
                                     }
                                 } else if (pathExpr instanceof StringTemplateLiteralNode templatePath) {
                                     String filePath = templatePath.toString().trim();
                                     if (isInsecureDirectory(filePath)) {
-                                        return Optional.of(filePath);
+                                        return Optional.of(ScanToolCompatibility.code(pathExpr));
                                     }
                                 }
                             }

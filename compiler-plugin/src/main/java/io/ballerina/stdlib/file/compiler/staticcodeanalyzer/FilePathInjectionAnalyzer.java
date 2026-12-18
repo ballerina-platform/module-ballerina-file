@@ -94,9 +94,10 @@ public class FilePathInjectionAnalyzer implements AnalysisTask<SyntaxNodeAnalysi
         );
 
         if (isFileOperation && !isSafePath(functionCall)) {
-            String path = ((PositionalArgumentNode) functionCall.arguments().get(0)).expression().toSourceCode().trim();
+            ExpressionNode path = ((PositionalArgumentNode) functionCall.arguments().get(0)).expression();
             ScanToolCompatibility.reportIssue(this.reporter, document, functionCall.location(),
-                    AVOID_PATH_INJECTION.getId(), MESSAGE, functionName.trim(), HINT, path);
+                    AVOID_PATH_INJECTION.getId(), MESSAGE, ScanToolCompatibility.code(functionCall.functionName()),
+                    HINT, ScanToolCompatibility.code(path));
         }
     }
 

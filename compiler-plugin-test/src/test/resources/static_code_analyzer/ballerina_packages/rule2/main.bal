@@ -28,3 +28,7 @@ public function main() {
     file:Error? result = executeCommand("sample.json");
     io:println("Result: ", result);
 }
+
+public function removeArchivedReport(string name) returns file:Error? {
+    return file:remove("./target/reports/production/archived/quarterly/summaries/" + name);
+}

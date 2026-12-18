@@ -2,41 +2,98 @@
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 21,
-      "endLine": 21,
-      "startColumn": 28,
-      "endColumn": 44,
+      "startLine": 22,
+      "endLine": 22,
+      "startColumn": 29,
+      "endColumn": 45,
       "startOffset": 762,
-      "length": 16
+      "length": 16,
+      "snippet": "os:getEnv(\"TMP\")"
     },
     "rule": {
       "id": "ballerina/file:1",
       "numericId": 1,
-      "description": "A file operation targets a publicly writable directory such as the system temporary directory.",
+      "name": "Avoid using publicly writable directories for file operations without proper access controls",
+      "description": "A file operation uses a publicly writable directory, such as the system temporary directory.",
+      "details": "Any local user can read, replace or remove files in a publicly writable directory, which allows information disclosure and opens the operation to symlink and race-condition attacks.",
+      "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-file-1",
+      "severity": "MEDIUM",
+      "tags": [
+        "file",
+        "permissions"
+      ],
+      "standards": {
+        "cwe": [
+          377,
+          379
+        ],
+        "owasp": [
+          {
+            "year": 2025,
+            "categories": [
+              1
+            ]
+          }
+        ]
+      },
+      "remediationEffort": "EASY",
       "ruleKind": "VULNERABILITY"
     },
     "source": "BUILT_IN",
     "fileName": "rule1/main.bal",
-    "filePath": "/home/nureka/Documents/GitHub/module-ballerina-file/compiler-plugin-test/src/test/resources/static_code_analyzer/ballerina_packages/rule1/main.bal"
+    "filePath": "module-ballerina-file/compiler-plugin-test/src/test/resources/static_code_analyzer/ballerina_packages/rule1/main.bal",
+    "message": "`os:getEnv(\"TMP\")` names a publicly writable directory.",
+    "hint": "Use a directory that only this application can write to instead of `os:getEnv(\"TMP\")`.",
+    "partialFingerprints": {
+      "ballerinaScanHash/v1": "3dc1c2d81b329c8f9eb927edd094565f:1"
+    }
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 22,
-      "endLine": 22,
-      "startColumn": 20,
-      "endColumn": 68,
+      "startLine": 23,
+      "endLine": 23,
+      "startColumn": 21,
+      "endColumn": 69,
       "startOffset": 800,
-      "length": 48
+      "length": 48,
+      "snippet": "file:create(tempFolderPath + \"/\" + \"myfile.txt\")"
     },
     "rule": {
       "id": "ballerina/file:2",
       "numericId": 2,
-      "description": "A file path is built from user input, allowing access to files outside the intended directory.",
+      "name": "File function calls should not be vulnerable to path injection attacks",
+      "description": "A path passed to a file operation is built by concatenation and may include untrusted input.",
+      "details": "When user input is concatenated into a path passed to a file operation, an attacker can supply traversal sequences such as `../` to read, write or delete files outside the intended directory.",
+      "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-file-2",
+      "severity": "HIGH",
+      "tags": [
+        "file",
+        "injection"
+      ],
+      "standards": {
+        "cwe": [
+          22
+        ],
+        "owasp": [
+          {
+            "year": 2025,
+            "categories": [
+              1
+            ]
+          }
+        ]
+      },
+      "remediationEffort": "MEDIUM",
       "ruleKind": "VULNERABILITY"
     },
     "source": "BUILT_IN",
     "fileName": "rule1/main.bal",
-    "filePath": "/home/nureka/Documents/GitHub/module-ballerina-file/compiler-plugin-test/src/test/resources/static_code_analyzer/ballerina_packages/rule1/main.bal"
+    "filePath": "module-ballerina-file/compiler-plugin-test/src/test/resources/static_code_analyzer/ballerina_packages/rule1/main.bal",
+    "message": "The path passed to `file:create` is built by concatenation and may include untrusted input.",
+    "hint": "Resolve `tempFolderPath + \"/\" + \"myfile.txt\"` with `file:getAbsolutePath` and `file:normalizePath`, and check that it stays within the intended directory.",
+    "partialFingerprints": {
+      "ballerinaScanHash/v1": "716b97d442f95a410220ef3f8aec5e34:1"
+    }
   }
 ]

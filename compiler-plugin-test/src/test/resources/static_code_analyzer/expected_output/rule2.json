@@ -2,41 +2,173 @@
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 19,
-      "endLine": 19,
-      "startColumn": 0,
-      "endColumn": 6,
-      "startOffset": 707,
-      "length": 6
+      "startLine": 20,
+      "endLine": 20,
+      "startColumn": 1,
+      "endColumn": 7,
+      "startOffset": 688,
+      "length": 6,
+      "snippet": "public"
     },
     "rule": {
       "id": "ballerina:3",
       "numericId": 3,
-      "description": "Non isolated public function",
+      "name": "Public functions should be \"isolated\"",
+      "description": "A public function is not marked `isolated`.",
+      "details": "A public function that is not `isolated` cannot be called from isolated code or from concurrently running workers, because the compiler cannot prove that it is free of data races. This limits how callers can reuse it in concurrent code.",
+      "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-3",
+      "severity": "LOW",
+      "tags": [
+        "concurrency"
+      ],
+      "exceptions": [
+        "A `main` function is not reported, as it is the program's entry point, not an API that other code calls.",
+        "Constructs in test sources are not reported, as they are not part of the public API of the package."
+      ],
+      "remediationEffort": "MEDIUM",
       "ruleKind": "CODE_SMELL"
     },
     "source": "BUILT_IN",
     "fileName": "rule2/main.bal",
-    "filePath": "/home/nureka/Documents/GitHub/module-ballerina-file/compiler-plugin-test/src/test/resources/static_code_analyzer/ballerina_packages/rule2/main.bal"
+    "filePath": "module-ballerina-file/compiler-plugin-test/src/test/resources/static_code_analyzer/ballerina_packages/rule2/main.bal",
+    "message": "Public function `executeCommand` is not `isolated`.",
+    "hint": "Mark function `executeCommand` as `isolated`, and fix the calls and mutable state accesses that the compiler then reports.",
+    "partialFingerprints": {
+      "ballerinaScanHash/v1": "f7b80195fd7177cf0ca5afd8581c99b5:1"
+    }
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 21,
-      "endLine": 21,
-      "startColumn": 25,
-      "endColumn": 52,
-      "startOffset": 856,
-      "length": 27
+      "startLine": 22,
+      "endLine": 22,
+      "startColumn": 26,
+      "endColumn": 53,
+      "startOffset": 835,
+      "length": 27,
+      "snippet": "file:remove(unsafeFilePath)"
     },
     "rule": {
       "id": "ballerina/file:2",
       "numericId": 2,
-      "description": "A file path is built from user input, allowing access to files outside the intended directory.",
+      "name": "File function calls should not be vulnerable to path injection attacks",
+      "description": "A path passed to a file operation is built by concatenation and may include untrusted input.",
+      "details": "When user input is concatenated into a path passed to a file operation, an attacker can supply traversal sequences such as `../` to read, write or delete files outside the intended directory.",
+      "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-file-2",
+      "severity": "HIGH",
+      "tags": [
+        "file",
+        "injection"
+      ],
+      "standards": {
+        "cwe": [
+          22
+        ],
+        "owasp": [
+          {
+            "year": 2025,
+            "categories": [
+              1
+            ]
+          }
+        ]
+      },
+      "remediationEffort": "MEDIUM",
       "ruleKind": "VULNERABILITY"
     },
     "source": "BUILT_IN",
     "fileName": "rule2/main.bal",
-    "filePath": "/home/nureka/Documents/GitHub/module-ballerina-file/compiler-plugin-test/src/test/resources/static_code_analyzer/ballerina_packages/rule2/main.bal"
+    "filePath": "module-ballerina-file/compiler-plugin-test/src/test/resources/static_code_analyzer/ballerina_packages/rule2/main.bal",
+    "message": "The path passed to `file:remove` is built by concatenation and may include untrusted input.",
+    "hint": "Resolve `unsafeFilePath` with `file:getAbsolutePath` and `file:normalizePath`, and check that it stays within the intended directory.",
+    "partialFingerprints": {
+      "ballerinaScanHash/v1": "f57a96fc7b35cdbfe98cc6f323d5c0a2:1"
+    }
+  },
+  {
+    "location": {
+      "filePath": "main.bal",
+      "startLine": 32,
+      "endLine": 32,
+      "startColumn": 1,
+      "endColumn": 7,
+      "startOffset": 1007,
+      "length": 6,
+      "snippet": "public"
+    },
+    "rule": {
+      "id": "ballerina:3",
+      "numericId": 3,
+      "name": "Public functions should be \"isolated\"",
+      "description": "A public function is not marked `isolated`.",
+      "details": "A public function that is not `isolated` cannot be called from isolated code or from concurrently running workers, because the compiler cannot prove that it is free of data races. This limits how callers can reuse it in concurrent code.",
+      "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-3",
+      "severity": "LOW",
+      "tags": [
+        "concurrency"
+      ],
+      "exceptions": [
+        "A `main` function is not reported, as it is the program's entry point, not an API that other code calls.",
+        "Constructs in test sources are not reported, as they are not part of the public API of the package."
+      ],
+      "remediationEffort": "MEDIUM",
+      "ruleKind": "CODE_SMELL"
+    },
+    "source": "BUILT_IN",
+    "fileName": "rule2/main.bal",
+    "filePath": "module-ballerina-file/compiler-plugin-test/src/test/resources/static_code_analyzer/ballerina_packages/rule2/main.bal",
+    "message": "Public function `removeArchivedReport` is not `isolated`.",
+    "hint": "Mark function `removeArchivedReport` as `isolated`, and fix the calls and mutable state accesses that the compiler then reports.",
+    "partialFingerprints": {
+      "ballerinaScanHash/v1": "be9759d98917c532a835c00623a95cd7:1"
+    }
+  },
+  {
+    "location": {
+      "filePath": "main.bal",
+      "startLine": 33,
+      "endLine": 33,
+      "startColumn": 12,
+      "endColumn": 91,
+      "startOffset": 1090,
+      "length": 79,
+      "snippet": "file:remove(\"./target/reports/production/archived/quarterly/summaries/\" + name)"
+    },
+    "rule": {
+      "id": "ballerina/file:2",
+      "numericId": 2,
+      "name": "File function calls should not be vulnerable to path injection attacks",
+      "description": "A path passed to a file operation is built by concatenation and may include untrusted input.",
+      "details": "When user input is concatenated into a path passed to a file operation, an attacker can supply traversal sequences such as `../` to read, write or delete files outside the intended directory.",
+      "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-file-2",
+      "severity": "HIGH",
+      "tags": [
+        "file",
+        "injection"
+      ],
+      "standards": {
+        "cwe": [
+          22
+        ],
+        "owasp": [
+          {
+            "year": 2025,
+            "categories": [
+              1
+            ]
+          }
+        ]
+      },
+      "remediationEffort": "MEDIUM",
+      "ruleKind": "VULNERABILITY"
+    },
+    "source": "BUILT_IN",
+    "fileName": "rule2/main.bal",
+    "filePath": "module-ballerina-file/compiler-plugin-test/src/test/resources/static_code_analyzer/ballerina_packages/rule2/main.bal",
+    "message": "The path passed to `file:remove` is built by concatenation and may include untrusted input.",
+    "hint": "Resolve the path with `file:getAbsolutePath` and `file:normalizePath`, and check that it stays within the intended directory.",
+    "partialFingerprints": {
+      "ballerinaScanHash/v1": "fff1deb1df441d261f53bff3cbf797f2:1"
+    }
   }
 ]

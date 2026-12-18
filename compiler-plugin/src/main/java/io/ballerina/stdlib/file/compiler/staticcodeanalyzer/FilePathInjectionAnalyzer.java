@@ -54,6 +54,10 @@ import static io.ballerina.stdlib.file.compiler.staticcodeanalyzer.FileRule.AVOI
  * Analyzer to detect potential file path injection vulnerabilities.
  */
 public class FilePathInjectionAnalyzer implements AnalysisTask<SyntaxNodeAnalysisContext> {
+    private static final String MESSAGE =
+            "The path passed to `%s` is built by concatenation and may include untrusted input.";
+    private static final String HINT = "Resolve `%s` with `file:getAbsolutePath` and `file:normalizePath`, " +
+            "and check that it stays within the intended directory.";
 
     private final Reporter reporter;
 
@@ -90,7 +94,9 @@ public class FilePathInjectionAnalyzer implements AnalysisTask<SyntaxNodeAnalysi
         );
 
         if (isFileOperation && !isSafePath(functionCall)) {
-            this.reporter.reportIssue(document, functionCall.location(), AVOID_PATH_INJECTION.getId());
+            String path = ((PositionalArgumentNode) functionCall.arguments().get(0)).expression().toSourceCode().trim();
+            ScanToolCompatibility.reportIssue(this.reporter, document, functionCall.location(),
+                    AVOID_PATH_INJECTION.getId(), MESSAGE, functionName.trim(), HINT, path);
         }
     }
 

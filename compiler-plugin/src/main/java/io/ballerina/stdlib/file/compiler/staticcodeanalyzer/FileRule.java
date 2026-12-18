@@ -18,37 +18,20 @@
 
 package io.ballerina.stdlib.file.compiler.staticcodeanalyzer;
 
-import io.ballerina.scan.Rule;
-
-import static io.ballerina.scan.RuleKind.VULNERABILITY;
-import static io.ballerina.stdlib.file.compiler.staticcodeanalyzer.RuleFactory.createRule;
-
 /**
- * Represents static code rules specific to the Ballerina File package.
+ * Identifies the static code rules of the Ballerina file package, which are defined in {@code rules.json}.
  */
 public enum FileRule {
-    AVOID_INSECURE_DIRECTORY_ACCESS(createRule(1, "A file operation targets a publicly writable directory " +
-                    "such as the system temporary directory.", VULNERABILITY)),
-    AVOID_PATH_INJECTION(createRule(2, "A file path is built from user input, allowing access to files " +
-                    "outside the intended directory.", VULNERABILITY));
+    AVOID_INSECURE_DIRECTORY_ACCESS(1),
+    AVOID_PATH_INJECTION(2);
 
-    private final Rule rule;
+    private final int id;
 
-    FileRule(Rule rule) {
-        this.rule = rule;
+    FileRule(int id) {
+        this.id = id;
     }
 
     public int getId() {
-        return this.rule.numericId();
-    }
-
-    public String getDescription() {
-        return this.rule.description();
-    }
-
-    @Override
-    public String toString() {
-        return "{\"id\":" + this.getId() + ", \"kind\":\"" + this.rule.kind() + "\"," +
-                " \"description\" : \"" + this.rule.description() + "\"}";
+        return this.id;
     }
 }

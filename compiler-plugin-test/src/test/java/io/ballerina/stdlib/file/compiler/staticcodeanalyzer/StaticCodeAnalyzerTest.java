@@ -22,6 +22,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.ballerina.projects.Project;
 import io.ballerina.projects.ProjectEnvironmentBuilder;
 import io.ballerina.projects.directory.BuildProject;
@@ -43,7 +44,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
-import java.util.Locale;
 
 import static io.ballerina.scan.RuleKind.VULNERABILITY;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -57,6 +57,8 @@ public class StaticCodeAnalyzerTest {
             .get("../", "compiler-plugin", "src", "main", "resources", "rules.json").toAbsolutePath();
     private static final Path DISTRIBUTION_PATH = Paths.get("../", "target", "ballerina-runtime");
     private static final String MODULE_BALLERINA_FilE = "module-ballerina-file";
+    private static final String FILE_NAME = "fileName";
+    private static final String FILE_PATH = "filePath";
 
     @Test
     public void validateRulesJson() throws IOException {
@@ -214,19 +216,27 @@ public class StaticCodeAnalyzerTest {
         Assert.assertEquals(normalizeString(actual), normalizeString(expected));
     }
 
+    // Compares the parsed issues, with / in each fileName and filePath, and filePath cut to start at the repository
     private static String normalizeString(String json) {
         try {
             ObjectMapper mapper = new ObjectMapper().configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true);
             JsonNode node = mapper.readTree(json);
-            String normalizedJson = mapper.writeValueAsString(node)
-                    .replaceAll(":\".*" + MODULE_BALLERINA_FilE, ":\"" + MODULE_BALLERINA_FilE);
-            return isWindows() ? normalizedJson.replace("/", "\\\\") : normalizedJson;
+            for (JsonNode issue : node) {
+                if (!(issue instanceof ObjectNode issueObject)) {
+                    continue;
+                }
+                if (issue.hasNonNull(FILE_NAME)) {
+                    issueObject.put(FILE_NAME, issue.get(FILE_NAME).asText().replace('\\', '/'));
+                }
+                if (issue.hasNonNull(FILE_PATH)) {
+                    String filePath = issue.get(FILE_PATH).asText().replace('\\', '/');
+                    int start = filePath.indexOf(MODULE_BALLERINA_FilE);
+                    issueObject.put(FILE_PATH, start < 0 ? filePath : filePath.substring(start));
+                }
+            }
+            return mapper.writeValueAsString(node);
         } catch (JsonProcessingException  ignore) {
             return json;
         }
-    }
-
-    private static boolean isWindows() {
-        return System.getProperty("os.name").toLowerCase(Locale.ENGLISH).startsWith("windows");
     }
 }

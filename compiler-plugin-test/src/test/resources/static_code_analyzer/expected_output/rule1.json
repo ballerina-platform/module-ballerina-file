@@ -13,7 +13,7 @@
     "rule": {
       "id": "ballerina/file:1",
       "numericId": 1,
-      "name": "Avoid using publicly writable directories for file operations without proper access controls",
+      "name": "Publicly writable directories should not be used for file operations",
       "description": "A file operation uses a publicly writable directory, such as the system temporary directory.",
       "details": "Any local user can read, replace or remove files in a publicly writable directory, which allows information disclosure and opens the operation to symlink and race-condition attacks.",
       "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-file-1",

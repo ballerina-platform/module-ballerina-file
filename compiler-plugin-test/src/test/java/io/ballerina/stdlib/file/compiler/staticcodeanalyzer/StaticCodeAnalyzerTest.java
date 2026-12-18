@@ -216,7 +216,8 @@ public class StaticCodeAnalyzerTest {
         Assert.assertEquals(normalizeString(actual), normalizeString(expected));
     }
 
-    // Compares the parsed issues, with / in each fileName and filePath, and filePath cut to start at the repository
+    // Compares the parsed issues, with / in each fileName and filePath, and filePath cut to start at the last
+    // repository directory, as CI checks out into module-ballerina-file/module-ballerina-file
     private static String normalizeString(String json) {
         try {
             ObjectMapper mapper = new ObjectMapper().configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true);
@@ -230,7 +231,7 @@ public class StaticCodeAnalyzerTest {
                 }
                 if (issue.hasNonNull(FILE_PATH)) {
                     String filePath = issue.get(FILE_PATH).asText().replace('\\', '/');
-                    int start = filePath.indexOf(MODULE_BALLERINA_FilE);
+                    int start = filePath.lastIndexOf(MODULE_BALLERINA_FilE);
                     issueObject.put(FILE_PATH, start < 0 ? filePath : filePath.substring(start));
                 }
             }
